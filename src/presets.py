@@ -1,3 +1,7 @@
+# NOTE: If you add presets, only use characters that can be in filenames (avoid
+# things like " / \ : * ? " < > | " ) or the simulation may fail at the end
+# while trying to save the output image!
+
 PRESETS = {
     "ugly": {
         "width": 36,
@@ -39,7 +43,7 @@ PRESETS = {
         "base_fog": 0.005,
         "film_thickness": 0.8,
     },
-    "custom-m43": {
+    "low-m43": {
         "width": 25.4 * (4 / 3),
         "height": 25.4,  # It's easiest to just adjust height than do all the rest
         "total_grains": 3e8,

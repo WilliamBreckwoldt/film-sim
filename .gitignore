@@ -3,6 +3,7 @@ archive/
 outputs/*
 inputs/*
 !inputs/*.example.jpg
+!outputs/*.example.png
 
 
 

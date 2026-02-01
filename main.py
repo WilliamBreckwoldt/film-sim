@@ -1,11 +1,8 @@
-import os
 import random
-import multiprocessing
 import importlib
+import multiprocessing
+
 import numpy as np
-from PIL import Image
-from scipy.stats import lognorm
-from datetime import datetime
 
 import src.constants as c
 import src.presets as presets
@@ -15,6 +12,7 @@ import src.light as light
 import src.grain as grain
 import src.film as film
 import src.run_orders as run_orders
+import src.save as save
 
 
 importlib.reload(c)
@@ -25,13 +23,14 @@ importlib.reload(light)
 importlib.reload(grain)
 importlib.reload(film)
 importlib.reload(run_orders)
+importlib.reload(save)
 
 
 # region main
 def film_simulation(
     image_name,
     exposure_adjustment=0,
-    preset_name="disposable",
+    preset_name="low",
     threads=16,
     num_buckets=5,
     show_visualizations=False,
@@ -228,7 +227,11 @@ def film_simulation(
     if show_visualizations:
         visualize.dye_stack(dye_stack)
 
-    save_simulation_output(dye_stack)
+    save.ouput(
+        dye_stack,
+        image_name=image_name,
+        preset_name=preset_name,
+    )
 
 
 # region split_qty
@@ -240,31 +243,3 @@ def split_qty(qty, divisior):
         results.append(int((qty - sum(results)) // (divisior - i)))
 
     return results
-
-
-# region save
-def save_simulation_output(
-    image_array,  # float32 array
-    output_folder="outputs",
-    suffix="scan",
-):
-    """
-    Saves a float32 (0-1) numpy array as a PNG.
-    """
-    # 1. Ensure output directory exists
-    os.makedirs(output_folder, exist_ok=True)
-
-    # 2. Generate Timestamp
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"film_sim_{timestamp}_{suffix}.png"
-    filepath = os.path.join(output_folder, filename)
-
-    # 3. Convert Math (0.0-1.0) to Image (0-255)
-    # Clip ensures we don't crash if values are slightly > 1.0 or < 0.0
-    image_array *= 255
-    image_uint8 = image_array.astype(np.uint8)
-
-    # 4. Save
-    img = Image.fromarray(image_uint8)
-    img.save(filepath, compress_level=2)
-    print(f"Saved: {filepath}")
